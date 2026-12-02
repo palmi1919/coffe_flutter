@@ -462,6 +462,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   '¡$_quantity x ${product.nombre} (${_selectedSize!.nombre}) agregado al carrito!',
                                   style: GoogleFonts.sora(fontSize: 13),
                                 ),
+                                persist: false,
+                                duration: const Duration(seconds: 2),
                                 action: SnackBarAction(
                                   label: 'Ir al carrito',
                                   textColor: AppTheme.caramelLight,

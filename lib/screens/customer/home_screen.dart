@@ -76,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+          persist: false,
           duration: const Duration(seconds: 2),
           action: SnackBarAction(
             label: 'Ver carrito',
