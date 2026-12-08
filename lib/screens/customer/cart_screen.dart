@@ -9,6 +9,7 @@ import '../../state/coffee_shop_scope.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/quantity_stepper.dart';
+import '../../widgets/responsive_center.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -231,38 +232,89 @@ class CartScreen extends StatelessWidget {
         ],
       ),
       body: items.isEmpty
-          ? EmptyStateView(
-              icon: Icons.shopping_bag_outlined,
-              title: 'Tu carrito está vacío',
-              message:
-                  'Aún no has agregado productos. Explora nuestro menú y añade tu café o postre favorito.',
-              buttonText: 'Explorar menú',
-              onButtonPressed: () => Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false),
+          ? ResponsiveCenter(
+              maxWidth: 720,
+              child: EmptyStateView(
+                icon: Icons.shopping_bag_outlined,
+                title: 'Tu carrito está vacío',
+                message:
+                    'Aún no has agregado productos. Explora nuestro menú y añade tu café o postre favorito.',
+                buttonText: 'Explorar menú',
+                onButtonPressed: () =>
+                    Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false),
+              ),
             )
-          : Column(
-              children: [
-                // Lista de productos del carrito
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return _buildCartItemCard(
-                        context,
-                        item,
-                        state,
-                        currencyFormat,
-                      ).animate().fadeIn(duration: 250.ms, delay: (index * 30).ms);
-                    },
-                  ),
-                ),
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth > ResponsiveBreakpoints.tabletMax) {
+                  return ResponsiveCenter(
+                    maxWidth: 1100,
+                    padding: const EdgeInsets.all(24),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: ListView.separated(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: items.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final item = items[index];
+                              return _buildCartItemCard(
+                                context,
+                                item,
+                                state,
+                                currencyFormat,
+                              ).animate().fadeIn(duration: 250.ms, delay: (index * 30).ms);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        SizedBox(
+                          width: 380,
+                          child: _buildCheckoutBar(
+                            context,
+                            state,
+                            currencyFormat,
+                            isDesktopCard: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
 
-                // Resumen del pedido y botón para realizar pedido
-                _buildCheckoutBar(context, state, currencyFormat),
-              ],
+                return ResponsiveCenter(
+                  maxWidth: 720,
+                  child: Column(
+                    children: [
+                      // Lista de productos del carrito
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: items.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = items[index];
+                            return _buildCartItemCard(
+                              context,
+                              item,
+                              state,
+                              currencyFormat,
+                            ).animate().fadeIn(duration: 250.ms, delay: (index * 30).ms);
+                          },
+                        ),
+                      ),
+
+                      // Resumen del pedido y botón para realizar pedido
+                      _buildCheckoutBar(context, state, currencyFormat),
+                    ],
+                  ),
+                );
+              },
             ),
     );
   }
@@ -346,7 +398,10 @@ class CartScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -366,7 +421,6 @@ class CartScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Text(
                       currencyFormat.format(item.unitPrice),
                       style: GoogleFonts.sora(
@@ -439,8 +493,9 @@ class CartScreen extends StatelessWidget {
   Widget _buildCheckoutBar(
     BuildContext context,
     dynamic state,
-    NumberFormat currencyFormat,
-  ) {
+    NumberFormat currencyFormat, {
+    bool isDesktopCard = false,
+  }) {
     final subtotal = state.cartSubtotal;
     final total = state.cartTotal;
     final itemCount = state.totalCartItemCount;
@@ -449,14 +504,19 @@ class CartScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
         color: AppTheme.surfaceWhite,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 18,
-            offset: const Offset(0, -6),
-          ),
-        ],
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: isDesktopCard ? Border.all(color: AppTheme.borderLight) : null,
+        boxShadow: isDesktopCard
+            ? AppTheme.softShadow
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, -6),
+                ),
+              ],
+        borderRadius: isDesktopCard
+            ? BorderRadius.circular(20)
+            : const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
         child: Column(

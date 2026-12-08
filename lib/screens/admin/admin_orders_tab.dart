@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../config/app_theme.dart';
 import '../../models/order.dart';
 import '../../state/coffee_shop_scope.dart';
+import '../../widgets/responsive_center.dart';
 
 class AdminOrdersTab extends StatefulWidget {
   const AdminOrdersTab({super.key});
@@ -44,6 +45,7 @@ class _AdminOrdersTabState extends State<AdminOrdersTab> {
   void _showChangeStatusDialog(BuildContext context, CoffeeOrder order) {
     showModalBottomSheet(
       context: context,
+      constraints: const BoxConstraints(maxWidth: 600),
       backgroundColor: AppTheme.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -245,223 +247,294 @@ class _AdminOrdersTabState extends State<AdminOrdersTab> {
           )
         else
           Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => state.loadOrders(),
-              color: AppTheme.caramel,
-              child: filtered.isEmpty
-                  ? Center(
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.receipt_long_outlined,
-                              size: 48,
-                              color: AppTheme.textLight.withOpacity(0.5),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No hay pedidos con el filtro actual.',
-                              style: GoogleFonts.sora(fontSize: 14, color: AppTheme.textMedium),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final order = filtered[index];
-                      final statusColor = _getStatusColor(order.status);
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.surfaceWhite,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppTheme.borderLight),
-                          boxShadow: AppTheme.softShadow,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
+            child: ResponsiveCenter(
+              maxWidth: 1100,
+              child: RefreshIndicator(
+                onRefresh: () => state.loadOrders(),
+                color: AppTheme.caramel,
+                child: filtered.isEmpty
+                    ? Center(
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              // Encabezado de la orden: ID, Estatus y Fecha
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: AppTheme.primaryCoffee.withOpacity(0.08),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          order.orderCode,
-                                          style: GoogleFonts.sora(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppTheme.primaryCoffee,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        dateFormat.format(order.date),
-                                        style: GoogleFonts.sora(
-                                          fontSize: 11,
-                                          color: AppTheme.textLight,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  InkWell(
-                                    onTap: () => _showChangeStatusDialog(context, order),
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: statusColor.withOpacity(0.12),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: statusColor.withOpacity(0.3)),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            order.status.displayName,
-                                            style: GoogleFonts.sora(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: statusColor,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            Icons.arrow_drop_down_rounded,
-                                            size: 16,
-                                            color: statusColor,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              Icon(
+                                Icons.receipt_long_outlined,
+                                size: 48,
+                                color: AppTheme.textLight.withOpacity(0.5),
                               ),
-
-                              const SizedBox(height: 10),
-
-                              // Cliente (nombre desde usuario -> persona)
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.person_outline_rounded,
-                                    size: 16,
-                                    color: AppTheme.caramel,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    order.customerName,
-                                    style: GoogleFonts.sora(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.textDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 10),
-                              const Divider(height: 1, color: AppTheme.borderLight),
-                              const SizedBox(height: 10),
-
-                              // Detalle de productos pedidos
-                              ...order.items.map((item) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: AppTheme.surfaceCream,
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          '${item.quantity}x',
-                                          style: GoogleFonts.sora(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppTheme.primaryCoffee,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          '${item.productName} (${item.sizeName})',
-                                          style: GoogleFonts.sora(
-                                            fontSize: 12.5,
-                                            color: AppTheme.textDark,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        currencyFormat.format(item.subtotal),
-                                        style: GoogleFonts.sora(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppTheme.textMedium,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }),
-
-                              const SizedBox(height: 10),
-                              const Divider(height: 1, color: AppTheme.borderLight),
-                              const SizedBox(height: 8),
-
-                              // Total de la orden
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Total del pedido:',
-                                    style: GoogleFonts.sora(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTheme.textLight,
-                                    ),
-                                  ),
-                                  Text(
-                                    currencyFormat.format(order.total),
-                                    style: GoogleFonts.sora(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppTheme.caramel,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(height: 12),
+                              Text(
+                                'No hay pedidos con el filtro actual.',
+                                style: GoogleFonts.sora(fontSize: 14, color: AppTheme.textMedium),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isTwoColumns = constraints.maxWidth >= 820;
+
+                          if (isTwoColumns) {
+                            final rowCount = (filtered.length / 2).ceil();
+                            return ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              itemCount: rowCount,
+                              separatorBuilder: (_, __) => const SizedBox(height: 12),
+                              itemBuilder: (context, rowIndex) {
+                                final leftIdx = rowIndex * 2;
+                                final rightIdx = leftIdx + 1;
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: _buildOrderCard(
+                                        context,
+                                        filtered[leftIdx],
+                                        currencyFormat,
+                                        dateFormat,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: rightIdx < filtered.length
+                                          ? _buildOrderCard(
+                                              context,
+                                              filtered[rightIdx],
+                                              currencyFormat,
+                                              dateFormat,
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          }
+
+                          return ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
+                            ),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 12),
+                            itemBuilder: (context, index) => _buildOrderCard(
+                              context,
+                              filtered[index],
+                              currencyFormat,
+                              dateFormat,
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ),
           ),
-        ),
       ],
+    );
+  }
+
+  Widget _buildOrderCard(
+    BuildContext context,
+    CoffeeOrder order,
+    NumberFormat currencyFormat,
+    DateFormat dateFormat,
+  ) {
+    final statusColor = _getStatusColor(order.status);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWhite,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Encabezado de la orden: ID, Estatus y Fecha
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryCoffee.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          order.orderCode,
+                          style: GoogleFonts.sora(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.primaryCoffee,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          dateFormat.format(order.date),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.sora(
+                            fontSize: 11,
+                            color: AppTheme.textLight,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () => _showChangeStatusDialog(context, order),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: statusColor.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          order.status.displayName,
+                          style: GoogleFonts.sora(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: statusColor,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_drop_down_rounded,
+                          size: 16,
+                          color: statusColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
+            // Cliente (nombre desde usuario -> persona)
+            Row(
+              children: [
+                const Icon(
+                  Icons.person_outline_rounded,
+                  size: 16,
+                  color: AppTheme.caramel,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    order.customerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.sora(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: AppTheme.borderLight),
+            const SizedBox(height: 10),
+
+            // Detalle de productos pedidos
+            ...order.items.map((item) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceCream,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '${item.quantity}x',
+                        style: GoogleFonts.sora(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primaryCoffee,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${item.productName} (${item.sizeName})',
+                        style: GoogleFonts.sora(
+                          fontSize: 12.5,
+                          color: AppTheme.textDark,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      currencyFormat.format(item.subtotal),
+                      style: GoogleFonts.sora(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: AppTheme.borderLight),
+            const SizedBox(height: 8),
+
+            // Total de la orden
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Total del pedido:',
+                  style: GoogleFonts.sora(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.textLight,
+                  ),
+                ),
+                Text(
+                  currencyFormat.format(order.total),
+                  style: GoogleFonts.sora(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.caramel,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

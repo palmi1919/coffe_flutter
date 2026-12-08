@@ -53,13 +53,17 @@ class CoffeeAppBar extends StatelessWidget implements PreferredSizeWidget {
                 size: 22,
               ),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: GoogleFonts.sora(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textDark,
-                  letterSpacing: -0.3,
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.sora(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textDark,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
             ],
@@ -68,6 +72,8 @@ class CoffeeAppBar extends StatelessWidget implements PreferredSizeWidget {
             const SizedBox(height: 2),
             Text(
               subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.sora(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w400,

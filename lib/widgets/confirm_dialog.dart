@@ -50,8 +50,10 @@ class ConfirmDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       backgroundColor: AppTheme.surfaceWhite,
       surfaceTintColor: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -136,6 +138,7 @@ class ConfirmDialog extends StatelessWidget {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

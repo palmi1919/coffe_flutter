@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../config/app_theme.dart';
 import '../../models/order.dart';
 import '../../state/coffee_shop_scope.dart';
+import '../../widgets/responsive_center.dart';
 
 class MyOrdersScreen extends StatefulWidget {
   const MyOrdersScreen({super.key});
@@ -100,7 +101,10 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       body: RefreshIndicator(
         onRefresh: () => state.loadOrders(),
         color: AppTheme.caramel,
-        child: _buildBody(context, state, orders, currencyFormat, dateFormat),
+        child: ResponsiveCenter(
+          maxWidth: 800,
+          child: _buildBody(context, state, orders, currencyFormat, dateFormat),
+        ),
       ),
     );
   }
@@ -246,27 +250,32 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        order.orderCode,
-                        style: GoogleFonts.sora(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryCoffee,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          order.orderCode,
+                          style: GoogleFonts.sora(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.primaryCoffee,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        dateFormat.format(order.date),
-                        style: GoogleFonts.sora(
-                          fontSize: 11,
-                          color: AppTheme.textLight,
+                        const SizedBox(height: 2),
+                        Text(
+                          dateFormat.format(order.date),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.sora(
+                            fontSize: 11,
+                            color: AppTheme.textLight,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,

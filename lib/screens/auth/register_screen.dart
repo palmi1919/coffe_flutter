@@ -406,8 +406,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 18),
 
                   // Enlace a Iniciar Sesión
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '¿Ya tienes una cuenta?',
@@ -443,6 +444,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: GoogleFonts.sora(
         fontSize: 12,
         fontWeight: FontWeight.w600,

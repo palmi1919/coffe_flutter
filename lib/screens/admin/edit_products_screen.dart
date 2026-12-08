@@ -11,6 +11,7 @@ import '../../models/product_image.dart';
 import '../../models/product_size.dart';
 import '../../state/coffee_shop_scope.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/responsive_center.dart';
 import 'add_product_screen.dart';
 
 class EditProductsScreen extends StatefulWidget {
@@ -28,6 +29,7 @@ class _EditProductsScreenState extends State<EditProductsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 600),
       backgroundColor: AppTheme.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -56,8 +58,10 @@ class _EditProductsScreenState extends State<EditProductsScreen> {
       decimalDigits: 2,
     );
 
-    final bodyContent = Column(
-      children: [
+    final bodyContent = ResponsiveCenter(
+      maxWidth: 1100,
+      child: Column(
+        children: [
         // Barra de filtro
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -305,6 +309,7 @@ class _EditProductsScreenState extends State<EditProductsScreen> {
           ),
         ),
       ],
+    ),
     );
 
     if (widget.isEmbedded) {

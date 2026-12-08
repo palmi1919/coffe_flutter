@@ -6,6 +6,7 @@ import '../../config/app_theme.dart';
 import '../../models/category.dart';
 import '../../models/product_size.dart';
 import '../../state/coffee_shop_scope.dart';
+import '../../widgets/responsive_center.dart';
 
 class LocalImageItem {
   final Uint8List bytes;
@@ -194,9 +195,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
       ),
       body: Stack(
         children: [
-          Form(
-            key: _formKey,
-            child: ListView(
+          ResponsiveCenter(
+            maxWidth: 720,
+            child: Form(
+              key: _formKey,
+              child: ListView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
               children: [
@@ -786,6 +789,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ],
             ),
           ),
+          ),
 
           // Botón inferior flotante de guardar
           Positioned(
@@ -806,40 +810,44 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ],
               ),
               child: SafeArea(
-                child: SizedBox(
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _isSaving ? null : _onSave,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.caramel,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                child: ResponsiveCenter(
+                  maxWidth: 720,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _isSaving ? null : _onSave,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.caramel,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    ),
-                    child: _isSaving
-                      ? const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                      child: _isSaving
+                          ? const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                                Text('Guardando producto...'),
+                              ],
+                            )
+                          : Text(
+                              'Guardar Producto',
+                              style: GoogleFonts.sora(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            SizedBox(width: 12),
-                            Text('Guardando producto...'),
-                          ],
-                        )
-                      : Text(
-                          'Guardar Producto',
-                          style: GoogleFonts.sora(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                    ),
                   ),
                 ),
               ),

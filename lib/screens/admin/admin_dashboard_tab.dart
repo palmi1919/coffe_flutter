@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../config/app_theme.dart';
 import '../../models/order.dart';
 import '../../state/coffee_shop_scope.dart';
+import '../../widgets/responsive_center.dart';
 import 'add_product_screen.dart';
 
 class AdminDashboardTab extends StatelessWidget {
@@ -31,171 +32,176 @@ class AdminDashboardTab extends StatelessWidget {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Saludo y Tarjeta Principal de Bienvenida
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.espresso, AppTheme.primaryCoffee],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+        child: ResponsiveCenter(
+          maxWidth: 1200,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Saludo y Tarjeta Principal de Bienvenida
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.espresso, AppTheme.primaryCoffee],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: AppTheme.cardShadow,
                 ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: AppTheme.cardShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppTheme.caramel.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'PANEL PRINCIPAL',
-                          style: GoogleFonts.sora(
-                            color: AppTheme.caramelLight,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.caramel.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'PANEL PRINCIPAL',
+                            style: GoogleFonts.sora(
+                              color: AppTheme.caramelLight,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.circle,
-                              size: 8,
-                              color: AppTheme.statusSuccess,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Sistema Operativo',
-                              style: GoogleFonts.sora(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.circle,
+                                size: 8,
+                                color: AppTheme.statusSuccess,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Text(
+                                'Sistema Operativo',
+                                style: GoogleFonts.sora(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Centro de Control Café Aroma',
+                      style: GoogleFonts.sora(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Centro de Control Café Aroma',
-                    style: GoogleFonts.sora(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Gestiona productos, monitorea existencias de café y atiende órdenes de clientes.',
-                    style: GoogleFonts.sora(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: AppTheme.surfaceCream.withOpacity(0.85),
-                      height: 1.4,
+                    const SizedBox(height: 6),
+                    Text(
+                      'Gestiona productos, monitorea existencias de café y atiende órdenes de clientes.',
+                      style: GoogleFonts.sora(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: AppTheme.surfaceCream.withOpacity(0.85),
+                        height: 1.4,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            // Métricas y Estadísticas Clave (KPI Cards)
-            Text(
-              'Métricas Generales',
-              style: GoogleFonts.sora(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textDark,
+              // Métricas y Estadísticas Clave (KPI Cards)
+              Text(
+                'Métricas Generales',
+                style: GoogleFonts.sora(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textDark,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-            Row(
-              children: [
-                Expanded(
-                  child: _MetricCard(
-                    title: 'Ingresos Totales',
-                    value: currencyFormat.format(state.totalRevenue),
-                    subtitle: '${state.totalOrdersCount} órdenes registradas',
-                    icon: Icons.payments_rounded,
-                    iconColor: AppTheme.statusSuccess,
-                    bgColor: AppTheme.statusSuccess.withOpacity(0.08),
-                    onTap: () => onNavigateToTab(3), // Ir a pedidos
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MetricCard(
-                    title: 'Pedidos Pendientes',
-                    value: '${state.pendingOrdersCount}',
-                    subtitle: 'Por preparar / entregar',
-                    icon: Icons.pending_actions_rounded,
-                    iconColor: AppTheme.caramel,
-                    bgColor: AppTheme.caramel.withOpacity(0.09),
-                    onTap: () => onNavigateToTab(3),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final cols = constraints.maxWidth >= 900 ? 4 : 2;
+                  const spacing = 12.0;
+                  final cardWidth =
+                      (constraints.maxWidth - (spacing * (cols - 1))) / cols;
 
-            Row(
-              children: [
-                Expanded(
-                  child: _MetricCard(
-                    title: 'Productos en Menú',
-                    value: '${state.activeProductsCount}',
-                    subtitle: '${state.allProducts.length} en catálogo total',
-                    icon: Icons.coffee_rounded,
-                    iconColor: AppTheme.primaryCoffee,
-                    bgColor: AppTheme.primaryCoffee.withOpacity(0.08),
-                    onTap: () => onNavigateToTab(1), // Ir a productos
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MetricCard(
-                    title: 'Alertas de Stock',
-                    value: '${state.lowStockProductsCount + state.outOfStockProductsCount}',
-                    subtitle: state.outOfStockProductsCount > 0
-                        ? '${state.outOfStockProductsCount} agotados'
-                        : 'Existencias bajas',
-                    icon: Icons.inventory_2_rounded,
-                    iconColor: state.outOfStockProductsCount > 0
-                        ? AppTheme.statusDanger
-                        : AppTheme.statusWarning,
-                    bgColor: (state.outOfStockProductsCount > 0
-                            ? AppTheme.statusDanger
-                            : AppTheme.statusWarning)
-                        .withOpacity(0.08),
-                    onTap: () => onNavigateToTab(2), // Ir a inventario
-                  ),
-                ),
-              ],
-            ),
+                  final cards = [
+                    _MetricCard(
+                      title: 'Ingresos Totales',
+                      value: currencyFormat.format(state.totalRevenue),
+                      subtitle: '${state.totalOrdersCount} órdenes registradas',
+                      icon: Icons.payments_rounded,
+                      iconColor: AppTheme.statusSuccess,
+                      bgColor: AppTheme.statusSuccess.withOpacity(0.08),
+                      onTap: () => onNavigateToTab(3),
+                    ),
+                    _MetricCard(
+                      title: 'Pedidos Pendientes',
+                      value: '${state.pendingOrdersCount}',
+                      subtitle: 'Por preparar / entregar',
+                      icon: Icons.pending_actions_rounded,
+                      iconColor: AppTheme.caramel,
+                      bgColor: AppTheme.caramel.withOpacity(0.09),
+                      onTap: () => onNavigateToTab(3),
+                    ),
+                    _MetricCard(
+                      title: 'Productos en Menú',
+                      value: '${state.activeProductsCount}',
+                      subtitle: '${state.allProducts.length} en catálogo total',
+                      icon: Icons.coffee_rounded,
+                      iconColor: AppTheme.primaryCoffee,
+                      bgColor: AppTheme.primaryCoffee.withOpacity(0.08),
+                      onTap: () => onNavigateToTab(1),
+                    ),
+                    _MetricCard(
+                      title: 'Alertas de Stock',
+                      value:
+                          '${state.lowStockProductsCount + state.outOfStockProductsCount}',
+                      subtitle: state.outOfStockProductsCount > 0
+                          ? '${state.outOfStockProductsCount} agotados'
+                          : 'Existencias bajas',
+                      icon: Icons.inventory_2_rounded,
+                      iconColor: state.outOfStockProductsCount > 0
+                          ? AppTheme.statusDanger
+                          : AppTheme.statusWarning,
+                      bgColor: (state.outOfStockProductsCount > 0
+                              ? AppTheme.statusDanger
+                              : AppTheme.statusWarning)
+                          .withOpacity(0.08),
+                      onTap: () => onNavigateToTab(2),
+                    ),
+                  ];
+
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: spacing,
+                    children: cards
+                        .map((card) => SizedBox(width: cardWidth, child: card))
+                        .toList(),
+                  );
+                },
+              ),
 
             const SizedBox(height: 24),
 
@@ -311,6 +317,7 @@ class AdminDashboardTab extends StatelessWidget {
             const SizedBox(height: 20),
           ],
         ),
+        ),
       ),
     );
   }
@@ -370,17 +377,23 @@ class _MetricCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              value,
-              style: GoogleFonts.sora(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textDark,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: GoogleFonts.sora(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textDark,
+                ),
               ),
             ),
             const SizedBox(height: 2),
             Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.sora(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

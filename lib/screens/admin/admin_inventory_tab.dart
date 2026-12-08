@@ -5,6 +5,7 @@ import '../../config/app_theme.dart';
 import '../../models/category.dart';
 import '../../models/product.dart';
 import '../../state/coffee_shop_scope.dart';
+import '../../widgets/responsive_center.dart';
 
 class AdminInventoryTab extends StatefulWidget {
   const AdminInventoryTab({super.key});
@@ -207,204 +208,250 @@ class _AdminInventoryTabState extends State<AdminInventoryTab> {
 
         // Lista de existencias
         Expanded(
-          child: filtered.isEmpty
-              ? Center(
-                  child: Text(
-                    'No se encontraron productos con el filtro aplicado.',
-                    style: GoogleFonts.sora(fontSize: 13, color: AppTheme.textLight),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final product = filtered[index];
-                    final isOutOfStock = product.existencias == 0;
-                    final isLowStock = product.existencias > 0 && product.existencias <= 5;
-                    final mainImg = product.primaryImageUrl;
+          child: ResponsiveCenter(
+            maxWidth: 1100,
+            child: filtered.isEmpty
+                ? Center(
+                    child: Text(
+                      'No se encontraron productos con el filtro aplicado.',
+                      style: GoogleFonts.sora(fontSize: 13, color: AppTheme.textLight),
+                    ),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 750;
+                      if (isWide) {
+                        return GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          physics: const BouncingScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            mainAxisExtent: 168,
+                          ),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) => _buildInventoryCard(
+                            context,
+                            filtered[index],
+                            state,
+                          ),
+                        );
+                      }
 
-                    Color badgeColor = AppTheme.statusSuccess;
-                    String badgeText = '${product.existencias} disp.';
-                    if (isOutOfStock) {
-                      badgeColor = AppTheme.statusDanger;
-                      badgeText = 'Agotado';
-                    } else if (isLowStock) {
-                      badgeColor = AppTheme.statusWarning;
-                      badgeText = '${product.existencias} bajo';
-                    }
-
-                    return Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceWhite,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isOutOfStock
-                              ? AppTheme.statusDanger.withOpacity(0.3)
-                              : AppTheme.borderLight,
+                      return ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) => _buildInventoryCard(
+                          context,
+                          filtered[index],
+                          state,
                         ),
-                        boxShadow: AppTheme.softShadow,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: mainImg.isNotEmpty
-                                      ? CachedNetworkImage(
-                                          imageUrl: mainImg,
-                                          fit: BoxFit.cover,
-                                          errorWidget: (_, __, ___) => Container(
-                                            color: AppTheme.surfaceCream,
-                                            child: const Icon(
-                                              Icons.coffee_rounded,
-                                              color: AppTheme.cinnamon,
-                                              size: 24,
-                                            ),
-                                          ),
-                                        )
-                                      : Container(
-                                          color: AppTheme.surfaceCream,
-                                          child: const Icon(
-                                            Icons.coffee_rounded,
-                                            color: AppTheme.cinnamon,
-                                            size: 24,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      product.nombre,
-                                      style: GoogleFonts.sora(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.textDark,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${product.categoria?.nombre ?? "Café"} • ${product.estaActivo ? "Activo" : "Dado de baja"}',
-                                      style: GoogleFonts.sora(
-                                        fontSize: 11,
-                                        color: AppTheme.textLight,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: badgeColor.withOpacity(0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      isOutOfStock
-                                          ? Icons.cancel_outlined
-                                          : (isLowStock ? Icons.warning_amber_rounded : Icons.check_circle_outline),
-                                      size: 14,
-                                      color: badgeColor,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      badgeText,
-                                      style: GoogleFonts.sora(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: badgeColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          const Divider(height: 1, color: AppTheme.borderLight),
-                          const SizedBox(height: 8),
-
-                          // Barra de ajuste de existencias
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Ajuste rápido:',
-                                style: GoogleFonts.sora(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppTheme.textMedium,
-                                ),
-                              ),
-                              Row(
-                                children: [
-                                  // Botón -1
-                                  _StockButton(
-                                    label: '-1',
-                                    color: Colors.red.shade400,
-                                    onTap: product.existencias > 0
-                                        ? () => state.adjustProductStock(product.id, -1)
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  // Botón +1
-                                  _StockButton(
-                                    label: '+1',
-                                    color: AppTheme.primaryCoffee,
-                                    onTap: () => state.adjustProductStock(product.id, 1),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  // Botón +5
-                                  _StockButton(
-                                    label: '+5',
-                                    color: AppTheme.caramel,
-                                    onTap: () => state.adjustProductStock(product.id, 5),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  // Botón +10
-                                  _StockButton(
-                                    label: '+10',
-                                    color: AppTheme.caramel,
-                                    onTap: () => state.adjustProductStock(product.id, 10),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // Botón escribir cantidad
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.edit_note_rounded,
-                                      color: AppTheme.primaryCoffee,
-                                      size: 22,
-                                    ),
-                                    tooltip: 'Definir cantidad exacta',
-                                    onPressed: () => _showSetStockDialog(context, product),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildInventoryCard(
+    BuildContext context,
+    Product product,
+    dynamic state,
+  ) {
+    final isOutOfStock = product.existencias == 0;
+    final isLowStock = product.existencias > 0 && product.existencias <= 5;
+    final mainImg = product.primaryImageUrl;
+
+    Color badgeColor = AppTheme.statusSuccess;
+    String badgeText = '${product.existencias} disp.';
+    if (isOutOfStock) {
+      badgeColor = AppTheme.statusDanger;
+      badgeText = 'Agotado';
+    } else if (isLowStock) {
+      badgeColor = AppTheme.statusWarning;
+      badgeText = '${product.existencias} bajo';
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isOutOfStock
+              ? AppTheme.statusDanger.withOpacity(0.3)
+              : AppTheme.borderLight,
+        ),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: mainImg.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: mainImg,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) => Container(
+                            color: AppTheme.surfaceCream,
+                            child: const Icon(
+                              Icons.coffee_rounded,
+                              color: AppTheme.cinnamon,
+                              size: 24,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          color: AppTheme.surfaceCream,
+                          child: const Icon(
+                            Icons.coffee_rounded,
+                            color: AppTheme.cinnamon,
+                            size: 24,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.nombre,
+                      style: GoogleFonts.sora(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textDark,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${product.categoria?.nombre ?? "Café"} • ${product.estaActivo ? "Activo" : "Dado de baja"}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.sora(
+                        fontSize: 11,
+                        color: AppTheme.textLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: badgeColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isOutOfStock
+                          ? Icons.cancel_outlined
+                          : (isLowStock ? Icons.warning_amber_rounded : Icons.check_circle_outline),
+                      size: 14,
+                      color: badgeColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      badgeText,
+                      style: GoogleFonts.sora(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: badgeColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: AppTheme.borderLight),
+          const SizedBox(height: 6),
+
+          // Barra de ajuste de existencias (adaptativa para evitar overflow en 360px)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  'Ajuste:',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.sora(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.textMedium,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                flex: 3,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 5,
+                  runSpacing: 4,
+                  children: [
+                    _StockButton(
+                      label: '-1',
+                      color: Colors.red.shade400,
+                      onTap: product.existencias > 0
+                          ? () => state.adjustProductStock(product.id, -1)
+                          : null,
+                    ),
+                    _StockButton(
+                      label: '+1',
+                      color: AppTheme.primaryCoffee,
+                      onTap: () => state.adjustProductStock(product.id, 1),
+                    ),
+                    _StockButton(
+                      label: '+5',
+                      color: AppTheme.caramel,
+                      onTap: () => state.adjustProductStock(product.id, 5),
+                    ),
+                    _StockButton(
+                      label: '+10',
+                      color: AppTheme.caramel,
+                      onTap: () => state.adjustProductStock(product.id, 10),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      icon: const Icon(
+                        Icons.edit_note_rounded,
+                        color: AppTheme.primaryCoffee,
+                        size: 22,
+                      ),
+                      tooltip: 'Definir cantidad exacta',
+                      onPressed: () => _showSetStockDialog(context, product),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
